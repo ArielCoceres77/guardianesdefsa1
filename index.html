@@ -90,7 +90,11 @@ input{font:inherit;color:#f3efe2;background:rgba(0,0,0,.35);border:1px solid rgb
 #hT{display:block;margin-bottom:2px}#pS{display:inline-block;font-size:12.5px;font-weight:700;color:#1b1708;background:#ffd24a;border-radius:20px;padding:3px 10px;margin:2px 0 4px}
 #panel.shut #obj,#panel.shut #hT{display:none}#panel.shut{padding:6px 8px}#panel.shut #pS{margin:0}#panel.shut #pS{margin-bottom:0}#panel.shut{max-width:min(250px,56vw)}
 .foot{font-size:12px;color:#8d9a84;margin-top:12px;line-height:1.4}
-</style></head><body>
+</style><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#10341e">
+<link rel="apple-touch-icon" href="icono-192.png">
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
+</head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="panel"><button id="pBtn"><span id="hT"></span><span id="pS"></span></button><div id="obj"></div></div><button id="bSalir">Salir</button>
  <div id="cmp"><div id="arrow"></div><div id="dist"></div></div><div id="toast"></div><div id="ring"></div><div id="prompt"></div><button id="act">Acción</button><div id="sw"></div></div>
@@ -108,7 +112,8 @@ input{font:inherit;color:#f3efe2;background:rgba(0,0,0,.35);border:1px solid rgb
  <input id="nom" maxlength="14" placeholder="Tu nombre" autocomplete="off">
  <div class="row"><button id="bCrear">Crear sala</button><button id="bUnir">Unirme con código</button></div>
  <div id="menuMsg" class="msg"></div>
- <button id="bOpc">Opciones y modelos 3D</button>
+ <button id="bOpc" hidden style="display:none"></button>
+ <a href="https://www.youtube.com/@guardianesdeformosa" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 14px;border-radius:10px;background:#e0322b;color:#fff;font-weight:700;text-decoration:none">▶ Ver la serie en YouTube</a>
  <div class="foot">Aprendé jugando · DIA, Didáctica con IA · Adustiones Libertarias, copyleft.<br>El modo historia funciona sin conexión. Las salas necesitan internet.</div>
 </div></div>
 
@@ -4882,4 +4887,23 @@ window.__G=G;
 <!-- Contador de visitas GoatCounter (sin cookies, no rastrea personas) -->
 <script data-goatcounter="https://arielcoceres77.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>/* contador de visitas invisible */(function(){try{if(!/github\.io$/.test(location.hostname))return;var u='https://abacus.jasoncameron.dev/hit/arielcoceres77/guardianes';fetch(u).catch(function(){});try{if(!localStorage.getItem('cv_guardianes')){localStorage.setItem('cv_guardianes','1');fetch(u+'-unicos').catch(function(){});}}catch(e){}}catch(e){}})();</script>
+<!-- Botón «Jugar sin internet» (instala el juego como app) -->
+<div id="jsiBox" style="display:none;position:fixed;left:10px;bottom:10px;z-index:2147483000;font:600 14px/1.2 system-ui,sans-serif;align-items:center;gap:6px">
+<button id="jsiBtn" style="border:0;border-radius:999px;padding:10px 16px;background:#e0322b;color:#fff;font:inherit;box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer">📲 Jugar sin internet</button>
+<button id="jsiX" aria-label="Cerrar" style="border:0;border-radius:50%;width:30px;height:30px;background:rgba(0,0,0,.6);color:#fff;font:inherit;cursor:pointer">×</button>
+</div>
+<div id="jsiAyuda" style="display:none;position:fixed;left:10px;right:10px;bottom:60px;z-index:2147483000;background:#111;color:#eee;border-radius:12px;padding:14px 16px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.6)">
+Para tenerlo sin internet (el modo multijugador sigue necesitando conexión): tocá los tres puntitos <b>⋮</b> de Chrome y después <b>«Instalar»</b> o <b>«Agregar a la pantalla principal»</b>. Si lo abriste desde otra app, primero elegí <b>«Abrir en Chrome»</b>.
+</div>
+<script>(function(){try{
+var box=document.getElementById('jsiBox'),btn=document.getElementById('jsiBtn'),ay=document.getElementById('jsiAyuda'),ev=null;
+var instalada=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+var cerrado=false;try{cerrado=sessionStorage.getItem('jsiCerrado')==='1';}catch(e){}
+if(instalada||cerrado||!/^https?:/.test(location.protocol))return;
+box.style.display='flex';
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;});
+btn.onclick=function(){if(ev){ev.prompt();ev.userChoice.then(function(r){if(r.outcome==='accepted')box.style.display='none';ev=null;});}else{ay.style.display=ay.style.display==='block'?'none':'block';}};
+document.getElementById('jsiX').onclick=function(){box.style.display='none';ay.style.display='none';try{sessionStorage.setItem('jsiCerrado','1');}catch(e){}};
+addEventListener('appinstalled',function(){box.style.display='none';ay.style.display='none';});
+}catch(e){}})();</script>
 </body></html>
