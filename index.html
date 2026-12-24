@@ -30,6 +30,9 @@ input{font:inherit;color:#f3efe2;background:rgba(0,0,0,.35);border:1px solid rgb
 .ch i{grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 .ch small{color:#b9c2ae;font-size:12.5px;line-height:1.3}.ch.sel{border-color:var(--c);background:rgba(255,255,255,.12)}
 #lvls{display:flex;flex-direction:column;gap:6px}.lv{text-align:left;font-size:14.5px;padding:9px 12px}.lv b{color:#c9a227;margin-right:6px}
+#formas{position:absolute;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:flex-end;gap:7px;pointer-events:auto;transition:opacity .5s}#hud.fin #formas{opacity:0;pointer-events:none}
+#formas .fr{display:flex;gap:7px}#formas button{width:62px;height:56px;min-height:0;padding:4px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(10,16,12,.72);border:2px solid rgba(201,123,58,.7);color:#ffe3c4;touch-action:none}#formas svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#formas small{font-size:11px;font-weight:700;line-height:1}#formas b{font-size:19px;line-height:1.1}#formas .on{background:rgba(56,189,248,.32);border-color:#7fe0ff;color:#fff;box-shadow:0 0 14px rgba(102,230,255,.45)}
+@media(pointer:coarse){#formas{right:calc(120px + env(safe-area-inset-right))}}@media(max-width:640px) and (min-height:431px){#formas{right:12px;bottom:calc(126px + env(safe-area-inset-bottom))}body.tatu #prompt{max-width:calc(100vw - 130px)}}
 #temps em{font-style:normal;font-size:11px;font-weight:800;background:#c9a227;color:#1b1708;border-radius:20px;padding:2px 8px;margin-left:4px}
 .soon{font-size:13px;color:#93a089;padding:6px 2px}
 #plist{display:flex;gap:6px;flex-wrap:wrap}#plist span{border:1px solid;border-radius:20px;padding:4px 10px;font-size:13px}
@@ -98,7 +101,7 @@ input{font:inherit;color:#f3efe2;background:rgba(0,0,0,.35);border:1px solid rgb
 </head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="panel"><button id="pBtn"><span id="hT"></span><span id="pS"></span></button><div id="obj"></div></div><button id="bSalir">Salir</button>
- <div id="cmp"><div id="arrow"></div><div id="dist"></div></div><div id="toast"></div><div id="ring"></div><div id="prompt"></div><button id="act">Acción</button><div id="sw"></div></div>
+ <div id="cmp"><div id="arrow"></div><div id="dist"></div></div><div id="toast"></div><div id="ring"></div><div id="prompt"></div><button id="act">Acción</button><div id="sw"></div><div id="formas" role="group" aria-label="Modos de TatuBot"></div></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="load">Preparando el monte…</div>
 
@@ -4776,7 +4779,7 @@ const Mus={vol:0.13,buf:{},cur:null,tm:0,quiere:null,
 document.addEventListener('visibilitychange',()=>{if(Sfx.ctx)document.hidden?Sfx.ctx.suspend():Sfx.ctx.resume();});
 
 // ---------- red: salas con WebRTC (PeerJS), sin Firebase ----------
-const PRE='gdf26v2-';
+const PRE='gdf26v3-';
 const Net={peer:null,host:false,conns:{},hc:null,id:'local',code:'',on:false,
   create(cb){this.close();const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
     let p;try{p=new Peer(PRE+code);}catch(e){return cb('No se pudo iniciar la conexión.');}this.peer=p;
@@ -5098,6 +5101,7 @@ function setupLevel(L){const W=G.world,H=W.H,wy=L.W1,r=RNG(9000+L.id),tasks=[],g
     G.dest={p:[riachoX(0)+2,0],r:13,line:true};hero={pos:[8,6],goal:[riachoX(10)+4,10]};
   }
   L.datos.forEach(txt=>{const [x,z]=spot(25,85);const g=grp();const m=part(new T.IcosahedronGeometry(0.28,0),std(0x38BDF8,0.2,0.3,{emissive:0x38BDF8,emissiveIntensity:1.6}),0,1.2,0,g);m.castShadow=false;g.userData.spin=m;add(-1,{type:'dato',kind:'dato',x,z,obj:g,phase:0,txt});});
+  G.semillas=0;if(L.id>6)for(let i=0;i<3;i++){const [x,z]=spot(14,55),g=sapling(),m=grp();part(SPH,std(L.ground.mud,1),0,0,0,m,0.75,0.34,0.75);for(let k=0;k<5;k++)part(SPH,std(0x8a6a44,1),Math.sin(k*1.3)*0.7,0.05,Math.cos(k*1.3)*0.7,m,0.13);g.add(m);g.userData.mont=m;const t=add(-1,{type:'dato',kind:'cavar',x,z,obj:g,phase:0,secs:1.6,semilla:SEMILLAS[(L.id+i)%SEMILLAS.length]});t.beam.material.color.set(0xd9a066);}
   if(G.dest&&!G.dest.line){const rm=new T.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:0.55,depthWrite:false,fog:false});[G.dest,...(G.dest.more||[])].forEach(d=>{const ring=new T.Mesh(new T.RingGeometry(d.r-0.25,d.r,40).rotateX(-Math.PI/2),rm);ring.position.set(d.p[0],Y(d.p[0],d.p[1])+0.25,d.p[1]);ents.add(ring);G.destRing=ring;});}
   G.tasks=tasks;G.goals=goals;
   const h=buildAnimal(L.animal);h.position.set(hero.pos[0],Y(hero.pos[0],hero.pos[1]),hero.pos[1]);h.rotation.y=2.5;if(hero.hidden)h.scale.setScalar(0.001);ents.add(h);G.hero=h;G.heroCfg=hero;
@@ -5110,7 +5114,8 @@ function setTask(t,st,by){if(!t||t.st===st&&t.by===by)return;const was=t.st;t.st
   if(st===0){if(t.type==='carry'){t.pos.copy(t.home);t.obj.position.copy(t.home);t.obj.rotation.x=0;}t.beam.visible=true;t.sent=false;}
   if(st===1){t.beam.visible=false;if(mine)Sfx.pick();}
   if(st===2&&was!==2){G.score[by]=(G.score[by]||0)+(t.type==='dato'?0:1);t.beam.visible=false;const near=t.pos.distanceTo(me().g.position)<40;
-    if(t.type==='dato'){t.obj.visible=false;G.datos++;if(mine||!Net.on){Sfx.dato();}toast('Saber: '+t.txt,7000);}
+    if(t.semilla){t.obj.userData.mont.visible=false;t.obj.userData.s.visible=true;t.obj.userData.s.scale.setScalar(0.05);t.grow=0.05;G.semillas=(G.semillas||0)+1;near&&Sfx.done();toast('¡Semilla de '+t.semilla+'! Al cavar, el tatú airea la tierra y ayuda a que brote.',4500);}
+    else if(t.type==='dato'){t.obj.visible=false;G.datos++;if(mine||!Net.on){Sfx.dato();}toast('Saber: '+t.txt,7000);}
     else if(t.fin&&t.kind!=='pista'){t.fin(t);near&&Sfx.done();}
     else if(t.kind==='cortar'){t.obj.visible=false;near&&Sfx.snip();}
     else if(t.kind==='pista'){t.obj.userData.ring.material=glow(0x59c36a,1.4);if(t.fin)t.fin(t);near&&Sfx.pick();}
@@ -5133,26 +5138,59 @@ const gated=()=>!Net.on; // en multijugador las metas no van por etapas: cada gu
 const CARTEL={1:['CORREDOR','BIOLÓGICO'],2:['PROHIBIDO','CAZAR'],3:['HUMEDAL','PROTEGIDO'],4:['NO DEJES','RESIDUOS'],5:['CUIDEMOS','LA COSTA'],6:['PROHIBIDO','HACER FUEGO'],7:['ÁRBOL ABUELO','NO TALAR'],8:['ZONA LIBRE DE','AGROTÓXICOS'],9:['NO SOY','MASCOTA'],10:['DEJEN EN PIE','LOS VIEJOS'],11:['ÁREA NATURAL','PROTEGIDA'],12:['LA CURIYÚ','NOS CUIDA'],13:['LLEVATE','TU RED']};
 function cartelTex(id){const t=canvasTex(256,144,(c,w,h)=>{c.fillStyle='#efe2bd';c.fillRect(0,0,w,h);c.strokeStyle='#1B4D3E';c.lineWidth=8;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#1B4D3E';c.textAlign='center';c.font='900 34px system-ui,sans-serif';CARTEL[id].forEach((l,i)=>c.fillText(l,w/2,62+i*44,w-30));});t.wrapS=t.wrapT=T.ClampToEdgeWrapping;return t;}
 function switchTo(id){const p=me();if(!p||p.ch===id||G.state!=='play')return;const o=Lobby.players.find(q=>q.ch===id&&q.id!==Net.id);if(o){toast(CHARS.find(c=>c.id===id).name+' lo está usando '+o.name+'.');return;}
-  G.tasks.forEach(t=>{if(t.st===1&&t.by===Net.id)Net.toHost({t:'do',id:t.id,st:0,lv:G.L.id});});dropLaton(p.g);G.hold=0;Sfx.pick();Net.toHost({t:'pick',ch:id});}
+  G.tasks.forEach(t=>{if(t.st===1&&t.by===Net.id)Net.toHost({t:'do',id:t.id,st:0,lv:G.L.id});});dropLaton(p.g);G.hold=0;G.altMeta=0;Sfx.pick();Net.toHost({t:'pick',ch:id});}
 function openReto(gi){const g=G.goals[gi],c=CHARS.find(c=>c.id===g.owner);$('rP').src=ART[c.id].p;$('rN').textContent=c.name+' · '+c.role;$('rQ').textContent=g.reto.t;$('rR').textContent='';$('rGo').style.display='none';
   $('rO').innerHTML=[0,1,2].sort(()=>Math.random()-0.5).map(i=>`<button data-i="${i}">${g.reto.o[i]}</button>`).join('');$('reto').dataset.g=gi;$('reto').style.display='flex';inp.act=false;}
 function syncActors(){const ids=Lobby.players.map(p=>p.id);for(const k in G.players)if(!ids.includes(k)){ents.remove(G.players[k].g);delete G.players[k];}
-  Lobby.players.forEach((p,i)=>{if(!p.ch)return;const ex=G.players[p.id];if(ex&&ex.ch===p.ch)return;const g=buildChar(p.ch);applyGLB(g);
+  Lobby.players.forEach((p,i)=>{if(!p.ch)return;const ex=G.players[p.id];if(ex&&ex.ch===p.ch)return;const g=buildChar(p.ch);applyGLB(g);if(p.ch==='tatubot'&&conFormas()){equiparTatu(g);if(p.id===Net.id&&!G.avisoF){G.avisoF=1;setTimeout(()=>G.on&&toast('TatuBot tiene tres modos: Guardián, Tatú y Alas. Probalos con los botones.',5000),400);}}
     if(ex){g.position.copy(ex.g.position);g.rotation.y=ex.g.rotation.y;ents.remove(ex.g);}else{const a=i/5*6.28,x=Math.sin(a)*2.2,z=Math.cos(a)*2.2;g.position.set(x,G.world.H(x,z),z);}
     if(p.id!==Net.id)g.add(label(p.name,CHARS.find(c=>c.id===p.ch).col));ents.add(g);G.players[p.id]=Object.assign(ex||{id:p.id,tx:g.position.x,tz:g.position.z,try:0,fl:0},{g,ch:p.ch});});
-  if(G.tasks)renderObj();}
-function stopLevel(){LIVE.length=0;FX.grp=null;FX.pts=[];G.on=false;G.state='menu';Sfx.stopAmb();if(G.world){G.world.dispose();G.world=null;}if(ents){scene.remove(ents);ents=null;}G.players={};G.tasks=null;$('hud').style.display='none';}
+  if(G.tasks)renderObj();pintaFormas();}
+function stopLevel(){LIVE.length=0;FX.grp=null;FX.pts=[];G.on=false;G.state='menu';Sfx.stopAmb();if(G.world){G.world.dispose();G.world=null;}if(ents){scene.remove(ents);ents=null;}G.players={};G.tasks=null;$('hud').style.display='none';pintaFormas();}
 function startLevel(n,snap){stopLevel();const L=G.L=LEVELS[n-1];show(null);$('load').style.display='flex';
   setTimeout(()=>{G.world=buildWorld(scene,renderer,L,QS[SAVE.q]);ents=new T.Group();scene.add(ents);G.dest=null;G.wall=null;G.destRing=null;G.score={};G.datos=0;G.hold=0;G.agua=0;G.time=0;G.lastPh=1;G.retoOk={};$('reto').style.display='none';
     setupLevel(L);setupLatones();G.bolsa=0;syncActors();if(snap)snap.forEach((s,i)=>{if(s[0])setTask(G.tasks[i],s[0],s[1]);});G.score={};
-    G.on=true;G.state='play';$('load').style.display='none';$('hud').style.display='block';$('hud').classList.remove('fin');renderObj();Sfx.ambient(L);
-    $('iA').src=FAUNA[L.animal].u;$('iMP').textContent=Net.on?'En multijugador todas las metas están abiertas desde el comienzo: cada guardián resuelve las suyas cuando quiera.':'En modo historia las metas se abren por etapas, siguiendo la fábula.';$('iT').textContent=L.title;$('iP').textContent=L.place;$('iX').textContent=L.intro;$('iM').textContent=L.mission;$('iN').textContent='Fábula '+L.id+' · '+tempDe(L.id).t;
+    G.on=true;G.altMeta=0;G.avisoF=G.avisoF&&me()&&me().ch!=='tatubot'?0:G.avisoF;G.state='play';pintaFormas();$('load').style.display='none';$('hud').style.display='block';$('hud').classList.remove('fin');renderObj();Sfx.ambient(L);
+    $('iA').src=FAUNA[L.animal].u;$('iMP').textContent=Net.on?'En multijugador todas las metas están abiertas desde el comienzo: cada guardián resuelve las suyas cuando quiera.':'En modo historia las metas se abren por etapas, siguiendo la fábula.';if(L.id>6)$('iMP').textContent+=' TatuBot ahora se transforma: modo guardián (usa las manos), modo tatú (corre y cava) y alas (vuela). En teclado: T tatú, X alas, G guardián, R y F para subir y bajar.';$('iT').textContent=L.title;$('iP').textContent=L.place;$('iX').textContent=L.intro;$('iM').textContent=L.mission;$('iN').textContent='Fábula '+L.id+' · '+tempDe(L.id).t;
     $('iC').innerHTML=G.goals.map(g=>{const c=CHARS.find(c=>c.id===g.owner);return `<div><img src="${ART[c.id].p}" alt=""><span><b>${c.name}</b> (${c.role}): ${g.label.charAt(0).toLowerCase()+g.label.slice(1)}.</span></div>`;}).join('');show('intro');},60);}
 function renderObj(){if(!G.tasks||!me())return;const ph=phaseNow(),my=me().ch;let h='';G.goals.forEach((g,gi)=>{if(gated()&&g.ph>ph)return;const a=G.tasks.filter(t=>t.goal===gi),d=a.filter(t=>t.st===2).length;
     h+=`<div class="${d===a.length?'ok':(g.owner===my?'mine':'')}"><img src="${ART[g.owner].p}" alt=""><span><b>${d}/${a.length}</b> ${g.label}</span></div>`;});
-  h+=`<div class="sab"><span><b>${G.datos}/3</b> Saberes encontrados</span></div>`;if(G.L.lat&&my==='mele')h+=`<div class="sab"><span><b>${G.agua}</b> cargas de agua</span></div>`;$('obj').innerHTML=h;$('hT').textContent=G.L.title;{const a=realTasks(),d=a.filter(t=>t.st===2).length;$('pS').textContent=`Tareas ${d}/${a.length} ${G.panelOpen?'▴ ocultar':'▾ ver'}`;$('panel').classList.toggle('shut',!G.panelOpen);}
+  h+=`<div class="sab"><span><b>${G.datos}/3</b> Saberes encontrados</span></div>`;if(conFormas()&&my==='tatubot')h+=`<div class="sab"><span><b>${G.semillas||0}/3</b> Semillas enterradas (modo tatú)</span></div>`;if(G.L.lat&&my==='mele')h+=`<div class="sab"><span><b>${G.agua}</b> cargas de agua</span></div>`;$('obj').innerHTML=h;$('hT').textContent=G.L.title;{const a=realTasks(),d=a.filter(t=>t.st===2).length;$('pS').textContent=`Tareas ${d}/${a.length} ${G.panelOpen?'▴ ocultar':'▾ ver'}`;$('panel').classList.toggle('shut',!G.panelOpen);}
   $('sw').innerHTML=CHARS.map((c,i)=>{const tk=Lobby.players.find(q=>q.ch===c.id&&q.id!==Net.id),need=G.tasks.some(t=>t.owner===c.id&&(!gated()||t.phase===ph)&&t.st!==2);return `<button data-sw="${c.id}" class="${c.id===my?'me':''}${tk?' tk':''}${need&&c.id!==my&&!tk?' need':''}" style="--c:${c.col}" title="${c.name}"><img src="${ART[c.id].p}" alt="${c.name}"><i>${i+1}</i></button>`;}).join('');}
 let toastT=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,ms||3000);}
+
+// ====== TATUBOT desde la segunda temporada: modo guardián, modo tatú y alas (como en su juego y su humano digital) ======
+const conFormas=()=>!!(G.L&&G.L.id>6),SEMILLAS=['algarrobo','quebracho colorado','lapacho','guayacán','timbó','chañar'];
+function sonidoForma(f){if(!Sfx.ctx||!SAVE.snd)return;const baja=f==='tatu',N=16;for(let i=0;i<N;i++){const u=i/(N-1),t=0.95*(1-Math.pow(1-u,1.7)),q=(baja?1900-1300*u:520+1700*u)*(0.9+Math.random()*0.2);Sfx.noise(0.06,q*1.8,9,0.16,'bandpass',t);Sfx.tone(q,q*0.96,0.08,0.05,'square',t);}
+  Sfx.tone(baja?620:110,baja?90:760,1.05,0.05,'sawtooth');Sfx.tone(120,42,0.4,0.4,'sine',1.05);Sfx.noise(0.14,900,0.7,0.3,'lowpass',1.05);[523,1347,2210].forEach((q,i)=>Sfx.tone(q,q*0.99,0.6,0.07-0.02*i,'sine',1.06));if(f==='alado')Sfx.noise(1.0,300,0.8,0.25,'bandpass',0.5,1800);}
+function equiparTatu(g){const u=g.userData,v=u.vis;v.rotation.order='YXZ';u.F={f:'guardian',k:1,t:0,a:0,alt:0,giro:0};
+  if(!u.glb){const c=new T.Group();c.position.set(0,0.6,-0.4);const l=v.children.filter(m=>m.isMesh&&m.position.z<-0.35&&m.position.y<0.65&&Math.abs(m.position.x)<0.01);l.forEach(m=>{m.position.sub(c.position);c.add(m);});v.add(c);u.cola=c;}
+  const cob=toon(0xb06a38,{roughness:0.38,metalness:0.55,envMapIntensity:0.9}),plu=toon(0xc98a52,{roughness:0.42,metalness:0.45,side:T.DoubleSide,envMapIntensity:0.8}),osc=toon(0x2a2624,{roughness:0.5}),luz=glow(0x66e6ff,1.7);
+  const pluma=(L,w)=>{const s=new T.Shape();s.moveTo(0,0);s.lineTo(w*0.5,-L*0.12);s.lineTo(w*0.42,-L*0.8);s.lineTo(0,-L);s.lineTo(-w*0.34,-L*0.84);s.lineTo(-w*0.5,-L*0.1);s.closePath();return new T.ExtrudeGeometry(s,{depth:0.016,bevelEnabled:true,bevelThickness:0.004,bevelSize:0.005,bevelSegments:1});};
+  u.alas=[-1,1].map(s=>{const base=new T.Group();base.position.set(s*0.2,1.36,-0.5);v.add(base);const ala=new T.Group();base.add(ala);
+    const eng=new T.Group();ala.add(eng);part(CYL(0.09,0.09,0.05,22),cob,0,0,0,eng).rotation.x=Math.PI/2;for(let k=0;k<12;k++){const a=k/12*6.283,d=part(BOX(0.034,0.034,0.04),cob,Math.cos(a)*0.1,Math.sin(a)*0.1,0,eng);d.rotation.z=a;}part(CYL(0.035,0.035,0.07,14),osc,0,0,0,eng).rotation.x=Math.PI/2;part(SPH,luz,0,0,-0.04,eng,0.018);
+    const la=new T.Group();la.position.x=0.04;la.rotation.z=-0.95;ala.add(la);part(BOX(0.075,0.95,0.06),cob,0,0.46,0,la);for(let k=0;k<3;k++)part(BOX(0.022,0.07,0.012),luz,0,0.32+k*0.2,-0.036,la);
+    const e2=new T.Group();e2.position.set(0,0.68,0.02);la.add(e2);part(CYL(0.055,0.055,0.045,16),cob,0,0,0,e2).rotation.x=Math.PI/2;for(let k=0;k<9;k++){const a=k/9*6.283,d=part(BOX(0.024,0.024,0.035),cob,Math.cos(a)*0.064,Math.sin(a)*0.064,0,e2);d.rotation.z=a;}
+    const pl=[];for(let i=0;i<8;i++){const q=i/7,L=0.62+0.68*Math.sin(Math.PI*(0.22+0.62*q)),n=new T.Group();n.position.set(0,0.09+q*0.82,-0.03-i*0.005);la.add(n);part(pluma(L,0.17),plu,0,0,-0.008,n);if(i%2)part(BOX(0.014,L*0.28,0.01),luz,0.01,-L*0.35,0.014,n);pl.push(n);}
+    base.visible=false;return {s,base,ala,pl,eng,e2};});}
+function ponerForma(g,f){const F=g.userData.F;if(!F||F.f===f)return;F.f=f;F.k=0;fxInit();const c=g.position.clone();c.y+=1;puff('spark',c,new T.Vector3(0,1.4,0),26,0.05);puff('steam',c,new T.Vector3(0,1,0),4,0.25);}
+const formaMia=()=>{const p=me();return p&&p.g.userData.F?p.g.userData.F.f:'guardian';};
+function cambiaForma(f){const p=me();if(!p||!p.g.userData.F||G.state!=='play'||formaMia()===f)return;ponerForma(p.g,f);G.altMeta=f==='alado'?8:0;G.hold=0;sonidoForma(f);
+  toast({guardian:'Modo guardián: manos listas para la misión.',tatu:'Modo tatú: corrés más rápido y cavás con las garras. Buscá los montículos: hay semillas enterradas.',alado:'¡Alas desplegadas! Volás por encima de todo. Subí y bajá con las flechas; para usar las manos, aterrizá.'}[f],4200);pintaFormas();}
+function altura(d){if(formaMia()==='alado')G.altMeta=clamp((G.altMeta||8)+d,2.5,18);}
+// se aplica después de la animación común: mezcla suave entre las tres formas
+function animForma(g,dt,moving,acting){const u=g.userData,F=u.F;if(!F)return;const v=u.vis,s=dt*3.2;F.k=Math.min(1,F.k+dt/1.1);const ac=(x,m)=>x+clamp(m-x,-s,s);F.t=ac(F.t,F.f==='tatu'?1:0);F.a=ac(F.a,F.f==='alado'?1:0);
+  const e=x=>x*x*(3-2*x),t=e(F.t),a=e(F.a);v.rotation.y=F.k<1?6.283*(1-e(F.k)):0;u.T2=(u.T2||0)+dt;const tm=u.T2;
+  if(t>0&&!u.glb){const th=1.22*t,sw=moving?Math.sin(u.ph*1.5)*0.6:0;v.rotation.x=lerp(v.rotation.x,1.22,t);v.position.y=lerp(v.position.y,0.36+(moving?Math.abs(Math.sin(u.ph*1.5))*0.05:0),t);v.position.z=-0.82*t;
+    u.legs[0].rotation.x=lerp(u.legs[0].rotation.x,-1.3+sw,t);u.legs[1].rotation.x=lerp(u.legs[1].rotation.x,-1.3-sw,t);const cava=acting?0.35:0;u.arms[0].rotation.x=lerp(u.arms[0].rotation.x,-1.35-sw-cava,t);u.arms[1].rotation.x=lerp(u.arms[1].rotation.x,-1.35+sw-cava,t);u.arms.forEach((p,i)=>p.rotation.z=lerp(p.rotation.z,(i?1:-1)*0.12,t));
+    u.head.rotation.x=lerp(u.head.rotation.x,-1.02+(acting?0.3:Math.sin(tm*5)*0.05),t);if(u.cola)u.cola.rotation.set(-0.95*t,0,Math.sin(tm*2)*0.15*t);if(u.props&&u.props.brote)u.props.brote.visible=false;}
+  else{v.position.z=0;if(u.cola)u.cola.rotation.set(0,0,0);}
+  if(a>0&&!u.glb){const b=Math.sin(tm*2.8)*0.1;v.rotation.x+=a*(moving?0.5:0.14);u.head.rotation.x-=a*(moving?0.4:0.1);u.legs.forEach((p,i)=>p.rotation.x=lerp(p.rotation.x,0.35+(i?b:-b),a));if(!acting&&!u.carga)u.arms.forEach((p,i)=>{p.rotation.x=lerp(p.rotation.x,moving?0.5:-0.1,a);p.rotation.z=lerp(p.rotation.z,(i?1:-1)*0.45,a);});v.position.y+=b*a;}
+  const al=Math.sin(tm*(moving?6.5:3.6));u.alas.forEach(W=>{const s=W.s,q=Math.max(0.001,a)*1.3;W.base.visible=a>0.02;W.ala.scale.set(s*q,q,q);W.base.rotation.set(0.12*a,s*(1.35-1.0*a),s*((0.38*al+0.12)*sstep(0.6,1,a)-0.5*(1-a)));W.pl.forEach((n,i)=>{const z=i/7;n.rotation.z=(0.05+0.72*z)*a-0.35*(1-a)+0.95+0.06*al*z*a;});W.eng.rotation.z=tm*1.5;W.e2.rotation.z=-tm*2;});}
+const ICOF={guardian:'<circle cx="12" cy="5" r="3"/><path d="M6 21v-7l-2-4 4-2h8l4 2-2 4v7"/>',tatu:'<path d="M3 15c0-5 4-8 9-8s8 3 8 6l2 2h-4M5 15v3M9 15v3M14 15v3M18 15v3M3 15h17"/>',alado:'<path d="M12 8v12M12 9C9 4 4 4 2 6c2 1 3 4 3 8 2-1 5-3 7-6zM12 9c3-5 8-5 10-3-2 1-3 4-3 8-2-1-5-3-7-6z"/>'};
+function pintaFormas(){const p=G.on&&me(),si=!!(p&&conFormas()&&p.ch==='tatubot'),c=$('formas');c.style.display=si?'flex':'none';document.body.classList.toggle('tatu',si);if(!si)return;const f=formaMia();
+  c.innerHTML=(f==='alado'?'<div class="fr"><button data-al="2.5" title="Subir (R)"><b>▲</b><small>Subir</small></button><button data-al="-2.5" title="Bajar (F)"><b>▼</b><small>Bajar</small></button></div>':'')+'<div class="fr">'+[['guardian','Guardián','G'],['tatu','Tatú','T'],['alado','Alas','X']].map(([k,n,t])=>`<button data-f="${k}" class="${k===f?'on':''}" aria-pressed="${k===f}" title="${n} (${t})"><svg viewBox="0 0 24 24">${ICOF[k]}</svg><small>${n}</small></button>`).join('')+'</div>';}
+addEventListener('keydown',e=>{if(!G.on||e.repeat||!conFormas()||/INPUT/.test(e.target.tagName)||$('reto').style.display==='flex'||$('intro').style.display==='flex')return;const f=formaMia();if(e.code==='KeyT')cambiaForma(f==='tatu'?'guardian':'tatu');else if(e.code==='KeyX')cambiaForma(f==='alado'?'guardian':'alado');else if(e.code==='KeyG')cambiaForma('guardian');else if(e.code==='KeyR')altura(2.5);else if(e.code==='KeyF')altura(-2.5);});
 
 // ---------- entrada ----------
 const keys={},inp={x:0,y:0,act:false};let joy=null,drag=null;
@@ -5221,6 +5259,7 @@ function actPose(g,t,pr,dt,local){const u=g.userData;if(!u.arms||!u.legs)return;
     else{arms(u,-0.5,-1.05+(pr-0.55)*1.2);prop(g,'brote',true);}}
   else if(k==='cavar'){crouch(u,0.6);arms(u,-0.75,-0.8);if(Math.random()<0.55)puff('dirt',tp.clone().setY(tp.y+0.3),new T.Vector3(-Math.sin(g.rotation.y)*1.8,2.4,-Math.cos(g.rotation.y)*1.8),1,0.08);
     const rk=t.obj.userData.rocks;if(rk)rk.children.forEach((c,i)=>{if(c.userData.x0==null){c.userData.x0=c.position.x;c.userData.z0=c.position.z;}c.position.x=c.userData.x0+(i%2?1:-1)*pr*1.4;c.position.z=c.userData.z0+pr*0.9;});
+    else if(t.semilla)t.obj.userData.mont.scale.set(1+0.5*pr,1-0.75*pr,1+0.5*pr);
     else t.obj.scale.set(1+0.6*pr,1-0.6*pr,1+0.6*pr);}
   else if(k==='limpiar'){crouch(u,0.6);arms(u,-0.7,-0.7);if(pr>0.45){const h=handPos(g);t.obj.position.lerp(h.clone().setY(h.y-0.05),Math.min(1,dt*10));}}
   else if(k==='liberar'){arms(u,-1.55,-1.55+Math.sin(tm*8)*0.04,0.2,-0.2);const s=t.obj.userData.strip;if(s){if(s.userData.y0==null)s.userData.y0=s.position.y;s.position.y=s.userData.y0+pr*0.5;}}
@@ -5252,21 +5291,22 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),0
   const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il;}const act=(inp.act||keys.KeyE||keys.Space)&&!paused&&G.state==='play';
   const cy=G.cam.yaw,fx=-Math.sin(cy),fz=-Math.cos(cy),mx=fx*iy-fz*ix,mz=fz*iy+fx*ix;
   const carrying=G.tasks.some(t=>t.type==='carry'&&t.st===1&&t.by===Net.id),myCh=p.ch;
-  const inWater=H(g.position.x,g.position.z)<W.W.y-0.08;let moving=il>0.12&&!paused&&G.state==='play';
-  if(moving){const sp=5.4*(inWater?0.62:1)*(carrying?0.85:1)*Math.min(1,il);const ox=g.position.x,oz=g.position.z;
-    g.position.x+=mx*sp*dt;g.position.z+=mz*sp*dt;W.collide(g.position,0.35);if(G.wall)G.wall(ox,oz,g.position);
+  const fm=formaMia(),F0=g.userData.F,aire=F0?F0.alt:0;if(F0){if(G.state!=='play'&&fm!=='guardian'){ponerForma(g,'guardian');G.altMeta=0;pintaFormas();}F0.alt+=clamp((G.altMeta||0)-F0.alt,-dt*6,dt*5);}const inWater=aire<0.5&&H(g.position.x,g.position.z)<W.W.y-0.08;let moving=il>0.12&&!paused&&G.state==='play';
+  if(moving){const sp=5.4*(fm==='alado'?1.9:fm==='tatu'?1.55:1)*(inWater?0.62:1)*(carrying?0.85:1)*Math.min(1,il);const ox=g.position.x,oz=g.position.z;
+    g.position.x+=mx*sp*dt;g.position.z+=mz*sp*dt;if(aire<2){W.collide(g.position,0.35);if(G.wall)G.wall(ox,oz,g.position);}
     const d=Math.hypot(g.position.x,g.position.z);if(d>112){g.position.x*=112/d;g.position.z*=112/d;}
     let da=Math.atan2(mx,mz)-g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));g.rotation.y+=da*Math.min(1,dt*12);
-    stepT-=dt;if(stepT<=0){stepT=0.33;Sfx.step(inWater);}}
-  g.position.y=Math.max(H(g.position.x,g.position.z),W.W.y-0.75);
+    stepT-=dt;if(stepT<=0){stepT=aire>1?0.5:fm==='tatu'?0.2:0.33;aire>1?Sfx.noise(0.35,420,0.8,0.1,'bandpass',0,160):Sfx.step(inWater);}}
+  g.position.y=Math.max(H(g.position.x,g.position.z),W.W.y-0.75*(1-Math.min(1,aire)))+aire;
   if(L.lat&&G.laton&&inWater&&G.agua<3){G.agua=3;Sfx.splash();toast('Llenaste el latón: alcanza para 3 '+L.lat.q+'.');renderObj();}
   // tareas
-  const ph=phaseNow();let near=null,nd=1e9,nearO=null,ndO=1e9,target=null,td=1e9;
+  const ph=phaseNow();let near=null,nd=1e9,nearO=null,ndO=1e9,target=null,td=1e9,semN=null,semD=1e9;
   for(const t of G.tasks){if(t.st===2)continue;const d=Math.hypot(t.pos.x-g.position.x,t.pos.z-g.position.z);
     const active=t.phase===0||!gated()||t.phase===ph;t.beam.visible=active&&t.st===0;if(!active)continue;
+    if(t.semilla){t.beam.visible=t.st===0&&myCh==='tatubot';if(myCh==='tatubot'&&d<2.4&&d<semD){semD=d;semN=t;}continue;}
     if(t.type==='dato'){t.obj.userData.spin.rotation.y+=dt*2;if(d<1.8&&G.state==='play'&&!paused&&!t.sent){t.sent=true;Net.toHost({t:'do',id:t.id,st:2,lv:L.id});}if(myCh==='verbologo'&&d<td&&d<45){td=d;target=t;}continue;}
     if(t.st===0){if(t.owner===myCh&&d<td){td=d;target=t;}const rg=t.type==='carry'?3.4:2.7;if(d<(t.radio||rg)){if(t.owner===myCh){if(d<nd){nd=d;near=t;}}else if(d<ndO){ndO=d;nearO=t;}}}
-    if(t.type==='carry'&&t.st===1){const c=G.players[t.by];if(c){t.pos.copy(c.g.position);{const ry=c.g.rotation.y;t.obj.position.set(c.g.position.x+Math.sin(ry)*0.72,c.g.position.y+0.68,c.g.position.z+Math.cos(ry)*0.72);t.obj.rotation.y=ry;}}
+    if(t.type==='carry'&&t.st===1){const c=G.players[t.by];if(c){t.pos.copy(c.g.position);const cf=c.g.userData.F;if(cf&&cf.t>0.5){t.obj.position.set(c.g.position.x,c.g.position.y+0.98,c.g.position.z);t.obj.rotation.y=c.g.rotation.y+1.57;}else{const ry=c.g.rotation.y;t.obj.position.set(c.g.position.x+Math.sin(ry)*0.72,c.g.position.y+0.68,c.g.position.z+Math.cos(ry)*0.72);t.obj.rotation.y=ry;}}
       if(t.by===Net.id&&Math.hypot(t.pos.x-t.dest[0],t.pos.z-t.dest[1])<(t.dr||G.dest.r)+1&&(!t.sent||G.time-t.sent>1.5)){t.sent=G.time||0.01;Net.toHost({t:'do',id:t.id,st:2,lv:L.id});}}
     if(t.type==='escort'){const a=t.obj.userData.an;let mv=false;if(t.st===1){const c=G.players[t.by];if(c){const dx=c.g.position.x-t.pos.x,dz=c.g.position.z-t.pos.z,dd=Math.hypot(dx,dz);if(dd>2.4){const s=Math.min(6.2,dd*2)*dt;t.pos.x+=dx/dd*s;t.pos.z+=dz/dd*s;a.rotation.y=Math.atan2(dx,dz);mv=true;}}
         if(t.by===Net.id&&(!t.sent||G.time-t.sent>1.5)&&((G.dest.line&&H(t.pos.x,t.pos.z)<W.W.y+0.25)||Math.hypot(t.pos.x-(t.dest||G.dest.p)[0],t.pos.z-(t.dest||G.dest.p)[1])<6)){t.sent=G.time||0.01;Net.toHost({t:'do',id:t.id,st:2,lv:L.id});}}
@@ -5282,12 +5322,15 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),0
   let latNear=null;if(L.lat&&myCh==='mele'&&!G.laton&&G.latones)for(const l of G.latones){if(l.obj.visible&&Math.hypot(l.obj.position.x-g.position.x,l.obj.position.z-g.position.z)<2.6)latNear=l;}
   // acción
   let prompt='',acting=false;const press=((act&&!G.actPrev)||(inp.tap&&!paused&&G.state==='play'));inp.tap=false;
-  if(latNear&&G.state==='play'&&!paused&&(!near||near.needs)){prompt=(isTouch?'Tocá el botón':'Apretá E')+' para agarrar el latón';if(press){G.laton=latNear;G.agua=latNear.agua;latNear.obj.visible=false;Sfx.pick();toast('Agarraste un latón: llenalo en '+L.lat.n+'.');renderObj();}}
+  const tapF=isTouch?'Tocá el botón':'Apretá E',libreF=G.state==='play'&&!paused&&!carrying;
+  if(libreF&&fm!=='guardian'&&near&&G.goals[near.goal].owner===myCh&&!(fm==='tatu'&&near.kind==='plantar')){prompt=tapF+(fm==='alado'?' para aterrizar y usar las manos':' para pasar a modo guardián y usar las manos');if(press)cambiaForma('guardian');}
+  else if(libreF&&semN&&(!near||G.goals[near.goal].owner!==myCh)){if(fm!=='tatu'){prompt=tapF+' para pasar a modo tatú y cavar';if(press)cambiaForma('tatu');}else{prompt=(isTouch?'Mantené el botón':'Mantené E')+' para cavar con las garras';if(act){acting=true;near=semN;G.hold+=dt;if(G.hold>=near.secs){G.hold=0;Net.toHost({t:'do',id:near.id,st:2,lv:L.id});}}}}
+  else if(latNear&&G.state==='play'&&!paused&&(!near||near.needs)){prompt=(isTouch?'Tocá el botón':'Apretá E')+' para agarrar el latón';if(press){G.laton=latNear;G.agua=latNear.agua;latNear.obj.visible=false;Sfx.pick();toast('Agarraste un latón: llenalo en '+L.lat.n+'.');renderObj();}}
   else if(near&&G.state==='play'&&!paused){const gl=G.goals[near.goal],oc=CHARS.find(c=>c.id===gl.owner),verb=isTouch?'Mantené el botón':'Mantené E',tap=isTouch?'Tocá el botón':'Apretá E';
     if(gl.owner!==myCh){const tk=Lobby.players.find(q=>q.ch===gl.owner&&q.id!==Net.id);prompt=tk?`Esto lo resuelve ${oc.name} (${tk.name})`:`Esto lo resuelve ${oc.name}: cambiá de guardián`;}
     else if(!G.retoOk[near.goal]){prompt=tap+' para usar el saber de '+oc.name;if(press)openReto(near.goal);}
     else if(near.type==='hold'){if(near.needs&&G.agua<=0)prompt=G.laton?'El latón está vacío: llenalo en '+L.lat.n:'Necesitás agua: agarrá un latón junto a '+L.lat.n+' y llenalo';else{prompt=verb+' para '+gl.verb;
-        if(act){acting=true;if(near.acerca&&nd>near.acerca){const k=Math.min(1,dt*3)*(nd-near.acerca)/nd;g.position.x+=(near.pos.x-g.position.x)*k;g.position.z+=(near.pos.z-g.position.z)*k;}G.hold+=dt;
+        if(act){acting=true;if(near.acerca&&nd>near.acerca){const k=Math.min(1,dt*3)*(nd-near.acerca)/nd;g.position.x+=(near.pos.x-g.position.x)*k;g.position.z+=(near.pos.z-g.position.z)*k;}G.hold+=dt*(fm==='tatu'?2:1);
           if(G.hold>=near.secs){G.hold=0;if(near.needs){G.agua--;}Net.toHost({t:'do',id:near.id,st:2,lv:L.id});}}}}
     else if(near.type==='carry'){prompt=tap+' para '+gl.verb;if(press)Net.toHost({t:'do',id:near.id,st:1,lv:L.id});}
     else if(near.type==='escort'){if(leading>=3)prompt='Ya guiás a 3: llevalos a destino';else{prompt=verb+' para '+gl.verb;if(act){acting=true;G.hold+=dt;if(G.hold>=1.4){G.hold=0;Net.toHost({t:'do',id:near.id,st:1,lv:L.id});}}}}
@@ -5295,14 +5338,14 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),0
   if(!acting)G.hold=0;G.actPrev=act;
   $('prompt').textContent=prompt;$('prompt').style.opacity=prompt?1:0;$('ring').style.display=acting?'block':'none';
   if(acting)$('ring').style.background=`conic-gradient(#ffd24a ${G.hold/((near.type==='escort'?1.4:near.secs))*360}deg,rgba(255,255,255,.18) 0)`;
-  animChar(g,dt,moving,carrying,acting);propsOff(g,['laton','bolsa']);G.actT=acting?near:null;if(acting&&near&&near.st!==2)actPose(g,near,near.type==='escort'?Math.min(1,G.hold/1.4):Math.min(1,G.hold/near.secs),dt,true);
+  animChar(g,dt,moving,carrying,acting);propsOff(g,['laton','bolsa']);G.actT=acting?near:null;if(acting&&near&&near.st!==2)actPose(g,near,near.type==='escort'?Math.min(1,G.hold/1.4):Math.min(1,G.hold/near.secs),dt,true);g.userData.carga=carrying;animForma(g,dt,moving,acting);
   if(G.laton){const lp=prop(g,'laton',true);if(!(acting&&near&&(near.kind==='apagar'||near.kind==='llenar')))lp.rotation.x=0;lp.userData.water.visible=G.agua>0;lp.userData.water.position.y=-0.36+0.2*G.agua/3;}else prop(g,'laton',false);
   if((L.id===4||L.id===13)&&myCh==='tatubot'&&G.bolsa>0){const b=prop(g,'bolsa',true);b.scale.setScalar(0.6+0.05*G.bolsa);}
   // otros guardianes
-  for(const k in G.players){const o=G.players[k];if(o===p)continue;const og=o.g;og.position.x=lerp(og.position.x,o.tx,Math.min(1,dt*10));og.position.z=lerp(og.position.z,o.tz,Math.min(1,dt*10));og.position.y=Math.max(H(og.position.x,og.position.z),W.W.y-0.75);
-    let da=o.try-og.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));og.rotation.y+=da*Math.min(1,dt*10);animChar(og,dt,o.fl&1,G.tasks.some(t=>t.type==='carry'&&t.st===1&&t.by===k),o.fl&2);propsOff(og);if(o.fl&2){const nt=nearestTask(og,o.ch);if(nt)actPose(og,nt,(G.time*0.35)%1,dt,false);}if(o.fl&4)prop(og,'laton',true);}
+  for(const k in G.players){const o=G.players[k];if(o===p)continue;const og=o.g;og.position.x=lerp(og.position.x,o.tx,Math.min(1,dt*10));og.position.z=lerp(og.position.z,o.tz,Math.min(1,dt*10));{const F=og.userData.F;if(F){ponerForma(og,o.fl&16?'alado':o.fl&8?'tatu':'guardian');F.alt+=clamp((o.fl>>5)-F.alt,-dt*6,dt*6);}og.position.y=Math.max(H(og.position.x,og.position.z),W.W.y-0.75)+(F?F.alt:0);}
+    let da=o.try-og.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));og.rotation.y+=da*Math.min(1,dt*10);animChar(og,dt,o.fl&1,G.tasks.some(t=>t.type==='carry'&&t.st===1&&t.by===k),o.fl&2);propsOff(og);if(o.fl&2){const nt=nearestTask(og,o.ch);if(nt)actPose(og,nt,(G.time*0.35)%1,dt,false);}if(o.fl&4)prop(og,'laton',true);animForma(og,dt,o.fl&1,o.fl&2);}
   // red
-  netT-=dt;if(Net.on&&netT<=0){netT=0.1;const f=(moving?1:0)|(acting?2:0)|(G.laton?4:0),r3=n=>Math.round(n*100)/100;p.tx=g.position.x;p.tz=g.position.z;p.try=g.rotation.y;p.fl=f;
+  netT-=dt;if(Net.on&&netT<=0){netT=0.1;const f=(moving?1:0)|(acting?2:0)|(G.laton?4:0)|(fm==='tatu'?8:0)|(fm==='alado'?16:0)|(Math.round(aire)<<5),r3=n=>Math.round(n*100)/100;p.tx=g.position.x;p.tz=g.position.z;p.try=g.rotation.y;p.fl=f;
     if(Net.host)Net.cast({t:'pp',l:Object.values(G.players).map(o=>[o.id,r3(o.tx),r3(o.tz),r3(o.try),o.fl])});else Net.toHost({t:'p',x:r3(g.position.x),z:r3(g.position.z),r:r3(g.rotation.y),f});}
   // efectos
   for(const f of G.fires){const u=f.userData;if(u.task&&u.task!==G.actT&&u.task.prog)u.task.prog=Math.max(0,u.task.prog-dt*0.15);if(!u.out)u.fl.forEach(m=>{m.userData.p+=dt*9;const s=(0.8+Math.sin(m.userData.p)*0.25+Math.random()*0.15)*(1-0.75*((u.task&&u.task.prog)||0));m.scale.set(s,s*(1+Math.sin(m.userData.p*0.7)*0.25),s);m.position.y=0.7*m.scale.y+0.2;});
@@ -5356,6 +5399,7 @@ function bindUI(){
   $('lvls').onclick=e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled){Lobby.level=+b.dataset.lv;lobbyEv();}};
   $('temps').onclick=e=>{const b=e.target.closest('[data-tp]');if(!b||b.disabled)return;const t=TEMP[+b.dataset.tp-1];let n=t.a;while(n<t.b&&SAVE.done.includes(n))n++;Lobby.level=n;lobbyEv();};
   $('bMus').onclick=()=>{SAVE.mus=SAVE.mus===false;persist();pintaMus();if(SAVE.mus){Sfx.init();Mus.pantalla('menu');}else Mus.stop();};pintaMus();
+  $('formas').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();Sfx.init();if(b.dataset.f)cambiaForma(b.dataset.f);else altura(+b.dataset.al);});
   $('go').onclick=()=>{if(!Net.on||Net.host){Lobby.playing=true;lobbyEv();emit({t:'start',level:Lobby.level});}else Net.toHost({t:'sync'});};
   $('salaX').onclick=()=>toMenu();$('iGo').onclick=()=>{Sfx.init();show(null);};
   $('pBtn').onclick=()=>{G.panelOpen=!G.panelOpen;renderObj();};
